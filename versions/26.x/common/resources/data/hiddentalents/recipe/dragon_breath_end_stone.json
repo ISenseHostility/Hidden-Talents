@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "building",
+	"pattern": [
+		"CCC",
+		"CBC",
+		"CCC"
+	],
+	"key": {
+		"C": "minecraft:cobblestone",
+		"B": "minecraft:dragon_breath"
+	},
+	"result": {
+		"id": "minecraft:end_stone",
+		"count": 8
+	}
+}

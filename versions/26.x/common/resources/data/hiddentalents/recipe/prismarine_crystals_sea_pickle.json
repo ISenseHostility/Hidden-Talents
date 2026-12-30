@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"minecraft:prismarine_crystals",
+		"minecraft:kelp"
+	],
+	"result": {
+		"id": "minecraft:sea_pickle",
+		"count": 2
+	}
+}

@@ -1,0 +1,265 @@
+package io.github.isensehostility.hiddentalents;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.camel.Camel;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.storage.ServerLevelData;
+import net.minecraft.world.phys.Vec3;
+
+/** Everything that is spelled differently in this Minecraft version. Ids of Minecraft's own things go without "minecraft:". */
+final class Compat {
+	private static final TagKey<EntityType<?>> UNIMPRESSED = TagKey.create(Registries.ENTITY_TYPE, key(HiddenTalents.MOD_ID + ":unimpressed"));
+	private static final TagKey<Structure> MONUMENTS = TagKey.create(Registries.STRUCTURE, key(HiddenTalents.MOD_ID + ":ocean_monuments"));
+
+	private Compat() {
+	}
+
+	// ---- ids
+
+	@SuppressWarnings("removal")
+	private static ResourceLocation key(String id) {
+		return new ResourceLocation(id);
+	}
+
+	private static String shorten(ResourceLocation id) {
+		return id.getNamespace().equals("minecraft") ? id.getPath() : id.toString();
+	}
+
+	static String id(Item item) {
+		return shorten(BuiltInRegistries.ITEM.getKey(item));
+	}
+
+	static String id(Block block) {
+		return shorten(BuiltInRegistries.BLOCK.getKey(block));
+	}
+
+	static String id(EntityType<?> type) {
+		return shorten(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+	}
+
+	/** Whether this version has an item with this id. */
+	static boolean hasItem(String id) {
+		return BuiltInRegistries.ITEM.containsKey(key(id));
+	}
+
+	static boolean hasBlock(String id) {
+		return BuiltInRegistries.BLOCK.containsKey(key(id));
+	}
+
+	static ItemStack stack(String id, int count) {
+		return new ItemStack(BuiltInRegistries.ITEM.get(key(id)), count);
+	}
+
+	static Block block(String id) {
+		return BuiltInRegistries.BLOCK.get(key(id));
+	}
+
+	// ---- the world
+
+	static boolean isClient(Level level) {
+		return level.isClientSide;
+	}
+
+	static void playSound(ServerLevel level, Vec3 at, String id, float volume, float pitch) {
+		SoundEvent sound = BuiltInRegistries.SOUND_EVENT.get(key(id));
+		if (sound == null) {
+			throw new IllegalArgumentException("no sound " + id);
+		}
+		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
+	}
+
+	static void sendParticles(ServerLevel level, String id, Vec3 at, int count, double dx, double dy, double dz, double speed) {
+		if (!(BuiltInRegistries.PARTICLE_TYPE.get(key(id)) instanceof SimpleParticleType particle)) {
+			throw new IllegalArgumentException("no simple particle " + id);
+		}
+		level.sendParticles(particle, at.x, at.y, at.z, count, dx, dy, dz, speed);
+	}
+
+	/** Ticks since the first morning, whatever the dimension. */
+	static long dayTime(Level level) {
+		return level.getDayTime();
+	}
+
+	static boolean isRaining(ServerLevel level) {
+		return level.getLevelData().isRaining();
+	}
+
+	/** Ticks until the rain starts or stops by itself. */
+	static int weatherLeft(ServerLevel level) {
+		var weather = (ServerLevelData) level.getLevelData();
+		return Math.max(weather.getClearWeatherTime(), weather.getRainTime());
+	}
+
+	static void setRain(ServerLevel level, boolean rain, int ticks) {
+		level.setWeatherParameters(rain ? 0 : ticks, rain ? ticks : 0, rain, false);
+	}
+
+	/** Where the nearest ocean monument is, or null. This can take a moment. */
+	static BlockPos findMonument(ServerLevel level, BlockPos from) {
+		return level.findNearestMapStructure(MONUMENTS, from, 50, false);
+	}
+
+	// ---- items
+
+	/** Wears down the tool in a hand. */
+	static void wear(ItemStack stack, Player player, InteractionHand hand, int amount) {
+		stack.hurtAndBreak(amount, player, p -> p.broadcastBreakEvent(hand));
+	}
+
+	/** What a furnace makes of one of these, or an empty stack. */
+	static ItemStack smelt(ServerLevel level, ItemStack stack) {
+		SimpleContainer input = new SimpleContainer(stack.copyWithCount(1));
+		return level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, input, level)
+			.map(recipe -> recipe.assemble(input, level.registryAccess()))
+			.orElse(ItemStack.EMPTY);
+	}
+
+	/** Whether this is a drinkable potion that does something. */
+	static boolean isPotion(ItemStack stack) {
+		return stack.getItem() == Items.POTION && !PotionUtils.getMobEffects(stack).isEmpty();
+	}
+
+	/** Arrows tipped with what is in a potion. */
+	static ItemStack tipArrows(ItemStack potion, int count) {
+		ItemStack arrows = new ItemStack(Items.TIPPED_ARROW, count);
+		PotionUtils.setPotion(arrows, PotionUtils.getPotion(potion));
+		PotionUtils.setCustomEffects(arrows, PotionUtils.getCustomEffects(potion));
+		return arrows;
+	}
+
+	// ---- living things
+
+	static void addEffect(LivingEntity who, String id, int ticks, int amplifier, boolean particles) {
+		who.addEffect(new MobEffectInstance(effect(id), ticks, amplifier, !particles, particles, true));
+	}
+
+	static boolean hasEffect(LivingEntity who, String id) {
+		return who.hasEffect(effect(id));
+	}
+
+	/** Level 1 and up, or 0 without the effect. */
+	static int effectLevel(LivingEntity who, String id) {
+		MobEffectInstance active = who.getEffect(effect(id));
+		return active == null ? 0 : active.getAmplifier() + 1;
+	}
+
+	static void removeEffect(LivingEntity who, String id) {
+		who.removeEffect(effect(id));
+	}
+
+	static void removeHarmful(LivingEntity who) {
+		for (MobEffectInstance active : java.util.List.copyOf(who.getActiveEffects())) {
+			if (active.getEffect().getCategory() == MobEffectCategory.HARMFUL) {
+				who.removeEffect(active.getEffect());
+			}
+		}
+	}
+
+	private static MobEffect effect(String id) {
+		return BuiltInRegistries.MOB_EFFECT.getOptional(key(id)).orElseThrow(() -> new IllegalArgumentException("no effect " + id));
+	}
+
+	/** Magic damage on behalf of a player. */
+	static void hurt(ServerLevel level, Entity target, Player by, float amount) {
+		target.hurt(level.damageSources().indirectMagic(by, by), amount);
+	}
+
+	static void ignite(Entity who, int seconds) {
+		who.setSecondsOnFire(seconds);
+	}
+
+	/** Gives a mob a push, on top of how it's moving. */
+	static void push(Entity who, Vec3 push) {
+		who.setDeltaMovement(who.getDeltaMovement().add(push));
+		who.hasImpulse = true;
+	}
+
+	/** Moves a player within a dimension. */
+	static void teleport(ServerPlayer player, ServerLevel level, Vec3 to) {
+		player.teleportTo(level, to.x, to.y, to.z, player.getYRot(), player.getXRot());
+	}
+
+	static void showOverlay(Player player, Component message) {
+		player.displayClientMessage(message, true);
+	}
+
+	/** Whether it is anyone's pet. Unlike {@link #isPetOf}, clients know this for sure. */
+	static boolean isPet(Entity entity) {
+		return entity instanceof TamableAnimal pet && pet.isTame() || isTameHorse(entity);
+	}
+
+	/** Horses, donkeys, mules and llamas that someone tamed. A client can't tell who did. Camels only claim to be tame. */
+	static boolean isTameHorse(Entity entity) {
+		return entity instanceof AbstractHorse horse && horse.isTamed() && !(horse instanceof Camel);
+	}
+
+	static boolean isPetOf(Entity entity, Player player) {
+		return entity instanceof TamableAnimal pet && pet.isTame() && player.getUUID().equals(pet.getOwnerUUID())
+			|| entity instanceof AbstractHorse horse && horse.isTamed() && player.getUUID().equals(horse.getOwnerUUID());
+	}
+
+	/** Mobs that unfriendly talents don't work on. */
+	static boolean isUnimpressed(Entity entity) {
+		return entity.getType().is(UNIMPRESSED);
+	}
+
+	static boolean isUndead(LivingEntity who) {
+		return who.getMobType() == MobType.UNDEAD;
+	}
+
+	/** Mobs with a brain remember their target there. */
+	static void forgetTarget(Mob mob) {
+		mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+		if (mob instanceof Warden warden) {
+			warden.getEntityAngryAt().ifPresent(warden::clearAnger);
+		}
+	}
+
+	/** Returns whether the goat still had one. */
+	static boolean dropGoatHorn(Entity goat) {
+		return goat instanceof Goat g && g.dropHorn();
+	}
+
+	/** One coal's worth of a right-click on a minecart with furnace. Uses up the coal in that hand. */
+	static void feedFurnaceCart(Entity cart, Player player, InteractionHand hand) {
+		cart.interact(player, hand);
+	}
+
+	/** Switches full knockback resistance on or off. */
+	static void setAnchored(Player player, boolean anchored) {
+		// There is no heavy core in this version.
+	}
+}

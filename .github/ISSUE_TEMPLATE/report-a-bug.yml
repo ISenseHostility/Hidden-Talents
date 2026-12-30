@@ -1,0 +1,81 @@
+name: Report a bug
+description: A talent in Hidden Talents doesn't work the way it should, or the game crashes.
+labels: [ bug ]
+body:
+  - type: dropdown
+    id: minecraftVersion
+    attributes:
+      label: Minecraft version
+      options:
+        - 26.4.1 (LTS)
+        - 26.4 (LTS)
+        - 26.3 (LTS)
+        - 26.2 (LTS)
+        - 26.1.2 (LTS)
+        - 26.1.1 (LTS)
+        - 26.1 (LTS)
+        - 1.21.1 (LTS)
+        - 1.20.1 (LTS)
+    validations:
+      required: true
+  - type: dropdown
+    id: modLoader
+    attributes:
+      label: Mod loader
+      options:
+        - Fabric
+        - Forge
+        - NeoForge
+    validations:
+      required: true
+  - type: input
+    id: modVersion
+    attributes:
+      label: Hidden Talents version
+      description: The number at the end of the name of the mod's jar file.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where were you playing?
+      options:
+        - Singleplayer
+        - On a server
+        - In a world opened to LAN
+    validations:
+      required: true
+  - type: input
+    id: item
+    attributes:
+      label: Which item?
+      description: And which of its talents. Leave this empty if it isn't about one item.
+      placeholder: Clock, stopping time
+  - type: textarea
+    id: description
+    attributes:
+      label: What happens, and what should happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make it happen?
+      description: Say what was in each of your hands, whether you were sneaking and what you clicked on.
+      placeholder: |
+        1. Hold a clock in the main hand, next to two zombies
+        2. Sneak and right-click the air
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: otherMods
+    attributes:
+      label: Other mods
+      description: A list of them, or the name of the modpack. Does it still happen without them?
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or crash report
+      description: If the game crashed, attach the file from the crash-reports folder, or logs/latest.log.

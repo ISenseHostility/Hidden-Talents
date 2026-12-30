@@ -1,0 +1,24 @@
+name: Share an idea
+description: You know a forgotten item that deserves a turn on stage, or a new talent for one that's already there.
+labels: [ enhancement ]
+body:
+  - type: input
+    id: item
+    attributes:
+      label: Which item?
+      description: One that is already in Minecraft. The mod doesn't add any of its own.
+      placeholder: Pufferfish
+    validations:
+      required: true
+  - type: textarea
+    id: talent
+    attributes:
+      label: What should it do?
+      description: And how do you use it? A right-click, in the off hand, a recipe?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it suit this item?
+      description: The best talents are the ones you could have guessed.

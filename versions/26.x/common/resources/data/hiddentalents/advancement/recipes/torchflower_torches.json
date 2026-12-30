@@ -1,0 +1,33 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_the_item": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "minecraft:torchflower"
+					}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipe": "hiddentalents:torchflower_torches",
+				"recipes": "hiddentalents:torchflower_torches"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_the_item"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"hiddentalents:torchflower_torches"
+		]
+	}
+}

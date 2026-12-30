@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+issueTrackerURL="https://github.com/ISenseHostility/Hidden-Talents/issues"
+
+[[mods]]
+modId="hiddentalents"
+version="${version}"
+displayName="Hidden Talents"
+displayURL="https://github.com/ISenseHostility/Hidden-Talents"
+logoFile="hiddentalents_logo.png"
+authors="ISenseHostility"
+description='''Forgotten items get new uses. Poisonous potatoes, dead bushes, nautilus shells and the fletching table finally get their moment.'''
+
+[[dependencies.hiddentalents]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.hiddentalents]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"

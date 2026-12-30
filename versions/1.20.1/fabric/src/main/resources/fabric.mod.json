@@ -1,0 +1,32 @@
+{
+	"schemaVersion": 1,
+	"id": "hiddentalents",
+	"version": "${version}",
+	"name": "Hidden Talents",
+	"description": "Forgotten items get new uses. Poisonous potatoes, dead bushes, nautilus shells and the fletching table finally get their moment.",
+	"authors": [
+		"ISenseHostility"
+	],
+	"contact": {
+		"homepage": "https://github.com/ISenseHostility/Hidden-Talents",
+		"sources": "https://github.com/ISenseHostility/Hidden-Talents",
+		"issues": "https://github.com/ISenseHostility/Hidden-Talents/issues"
+	},
+	"license": "MIT",
+	"icon": "hiddentalents_logo.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"io.github.isensehostility.hiddentalents.FabricEntry"
+		],
+		"client": [
+			"io.github.isensehostility.hiddentalents.FabricClientEntry"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "1.20.1",
+		"java": ">=17",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,104 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # The publish workflow uses this one, so it only ever uploads jars that passed.
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A newer push cancels the run for the one before it. Runs that someone started by hand are left alone, also when publishing.
+concurrency:
+  group: build-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build all jars
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check that everything made from talents.json is up to date
+        run: python3 scripts/generate.py --check
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          # Gradle picks the right one for each Minecraft version and runs on the last one.
+          java-version: |
+            17
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          # What gets published is built from scratch.
+          cache-disabled: ${{ github.event_name == 'workflow_dispatch' }}
+      - name: Build the jars
+        run: ./gradlew build
+      - name: Build the test jars, which can try out every talent by themselves
+        run: ./gradlew build -Pselftest
+      - name: Check the 26.x jars against every Minecraft version they are for
+        run: python3 scripts/check_links.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jars
+          path: dist/*.jar
+          if-no-files-found: error
+          overwrite: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: test-jars
+          path: dist/selftest/*.jar
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  play:
+    name: ${{ matrix.loader }} ${{ matrix.minecraft }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [fabric, forge, neoforge]
+        minecraft: ['1.20.1', '1.21.1', '26.1', '26.2', '26.3', '26.4.1']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.minecraft == '1.20.1' && '17' || matrix.minecraft == '1.21.1' && '21' || '25' }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: jars
+          path: dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: test-jars
+          path: dist/selftest
+      - name: Try every talent on a real server
+        env:
+          LOADER: ${{ matrix.loader }}
+          MINECRAFT: ${{ matrix.minecraft }}
+        run: python3 scripts/smoke_test.py "$LOADER" "$MINECRAFT"
+      - name: Keep the logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs-${{ matrix.loader }}-${{ matrix.minecraft }}
+          path: |
+            build/smoke/*/*.log
+            build/smoke/*/logs/
+            build/smoke/*/crash-reports/
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 14

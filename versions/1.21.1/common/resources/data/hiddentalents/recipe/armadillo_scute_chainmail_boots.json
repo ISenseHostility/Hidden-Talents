@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"N N",
+		"NSN"
+	],
+	"key": {
+		"N": {
+			"item": "minecraft:iron_nugget"
+		},
+		"S": {
+			"item": "minecraft:armadillo_scute"
+		}
+	},
+	"result": {
+		"id": "minecraft:chainmail_boots"
+	}
+}

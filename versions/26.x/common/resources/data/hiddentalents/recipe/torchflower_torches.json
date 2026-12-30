@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"F",
+		"S"
+	],
+	"key": {
+		"F": "minecraft:torchflower",
+		"S": "minecraft:stick"
+	},
+	"result": {
+		"id": "minecraft:torch",
+		"count": 8
+	}
+}

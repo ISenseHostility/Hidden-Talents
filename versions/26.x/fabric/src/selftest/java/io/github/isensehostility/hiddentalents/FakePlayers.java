@@ -1,0 +1,27 @@
+package io.github.isensehostility.hiddentalents;
+
+import com.mojang.authlib.GameProfile;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+
+/** Players that aren't there. Every loader has its own. */
+final class FakePlayers {
+	private FakePlayers() {
+	}
+
+	static ServerPlayer create(ServerLevel level, GameProfile profile) {
+		return FakePlayer.get(level, profile);
+	}
+
+	/** Right-clicks an entity, by way of the loader's event. */
+	static void interact(ServerPlayer player, Entity entity, InteractionHand hand) {
+		if (UseEntityCallback.EVENT.invoker().interact(player, player.level(), hand, entity, null) == InteractionResult.PASS) {
+			player.interactOn(entity, hand, entity.position());
+		}
+	}
+}

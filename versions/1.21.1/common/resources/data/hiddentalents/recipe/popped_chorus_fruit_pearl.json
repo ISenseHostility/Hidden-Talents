@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		" P ",
+		"PEP",
+		" P "
+	],
+	"key": {
+		"P": {
+			"item": "minecraft:popped_chorus_fruit"
+		},
+		"E": {
+			"item": "minecraft:emerald"
+		}
+	},
+	"result": {
+		"id": "minecraft:ender_pearl"
+	}
+}

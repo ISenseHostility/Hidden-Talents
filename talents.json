@@ -1,0 +1,169 @@
+{
+	"items": [
+		{"id": "poisonous_potato", "group": "forgotten", "talents": [
+			{"id": "compost", "how": "block", "hint": "Composter: composts like any plant", "text": "Goes in a composter, with an 85% chance to add a layer."},
+			{"id": "plant", "how": "block", "hint": "Farmland: grows potatoes", "text": "Can be planted on farmland. It grows into an ordinary potato plant."},
+			{"id": "stink_trap", "how": "sneak_block", "hint": "Ground: leaves a poison cloud", "text": "Sneak and right-click the ground to mash it into a cloud: for 15 seconds, it poisons the mobs that walk through. Players only wrinkle their noses, like spiders and the undead. Every 3 seconds."},
+			{"id": "ferment", "how": "craft", "hint": "+ sugar + brown mushroom: fermented spider eye", "text": "Craft it with sugar and a brown mushroom for a fermented spider eye, no spider needed.",
+				"recipe": {"shapeless": ["poisonous_potato", "sugar", "brown_mushroom"], "result": "fermented_spider_eye", "category": "misc"}}
+		]},
+		{"id": "fletching_table", "group": "forgotten", "talents": [
+			{"id": "carve", "how": "with", "hint": "With flint: 6 arrows, not 4", "text": "Right-click it with flint while carrying a stick and a feather: you get 6 arrows instead of 4."},
+			{"id": "tip", "how": "with", "hint": "With a potion: tips 16 arrows", "text": "Right-click it with a drinkable potion to tip up to 16 arrows you carry. No dragon's breath needed, and you keep the bottle."},
+			{"id": "spectral", "how": "with", "hint": "With glowstone dust: 2 spectral arrows", "text": "Right-click it with one glowstone dust to turn 2 arrows you carry into spectral arrows."},
+			{"id": "restring", "how": "with", "hint": "With a worn bow: repairs it for 1 string", "text": "Right-click it with a worn bow, crossbow or fishing rod: one string from your inventory restores a quarter of its durability."}
+		]},
+		{"id": "dragon_egg", "group": "forgotten", "talents": [
+			{"id": "breath", "how": "with", "hint": "With a glass bottle: dragon's breath", "text": "Right-click the placed egg with a glass bottle to fill it with dragon's breath, once every 60 seconds."},
+			{"id": "roar", "how": "with", "hint": "Sneak + empty hand: roars", "text": "Sneak and right-click the placed egg with an empty hand. It roars: monsters within 24 blocks glow and are weakened for 20 seconds. Once a minute."},
+			{"id": "void_rescue", "how": "carry", "hint": "Saves you from falling into the void", "text": "Fall into the void with the egg in your inventory and it takes you back to where you last stood. You keep the egg. It needs 10 minutes of rest afterwards."}
+		]},
+		{"id": "dead_bush", "group": "forgotten", "talents": [
+			{"id": "compost", "how": "block", "hint": "Composter: composts like any plant", "text": "Goes in a composter, with a 50% chance to add a layer."},
+			{"id": "kindling", "how": "block", "hint": "Campfire: lights it, or makes a tall smoke signal", "text": "Right-click an unlit campfire to light it, or a burning one to turn its smoke into a tall signal."},
+			{"id": "goat_snack", "how": "entity", "hint": "Goat: trades you a horn", "text": "Feed it to an adult goat and it drops one of its horns, without any ramming. A goat only has two."},
+			{"id": "brown_dye", "how": "craft", "hint": "Brown dye", "text": "Crafts into brown dye, no jungle needed.",
+				"recipe": {"shapeless": ["dead_bush"], "result": "brown_dye", "category": "misc"}}
+		]},
+		{"id": "sculk_vein", "group": "forgotten", "talents": [
+			{"id": "hush", "how": "block", "hint": "Sculk shrieker: it can't summon a warden anymore", "text": "Right-click a natural sculk shrieker to gag it. It still shrieks, but it never summons a warden again."},
+			{"id": "snare", "how": "entity", "hint": "Mob: roots it for 6 seconds", "text": "Right-click a mob to tangle it up: it can barely move for 6 seconds."},
+			{"id": "regrow", "how": "craft", "hint": "4 veins: a block of sculk", "text": "Four veins craft into a block of sculk.",
+				"recipe": {"shaped": ["VV", "VV"], "key": {"V": "sculk_vein"}, "result": "sculk", "category": "building"}}
+		]},
+		{"id": "chiseled_soulshale", "group": "forgotten", "since": "26.4", "talents": [
+			{"id": "hymn", "how": "with", "hint": "Empty hand: heals the players around", "text": "Right-click the placed block with an empty hand and the singer sings: players within 12 blocks get Regeneration II for 10 seconds. Once a minute."},
+			{"id": "lullaby", "how": "with", "hint": "Sneak + empty hand: calms wardens", "text": "Sneak and right-click it with an empty hand to make every warden within 32 blocks forget who it was angry at. Once a minute."},
+			{"id": "bottle_voice", "how": "with", "hint": "With a glass bottle: bottles 12 of your XP", "text": "Right-click it with a glass bottle to sing 12 of your experience points into a bottle o' enchanting."}
+		]},
+		{"id": "ice_crystal", "group": "forgotten", "since": "26.4", "talents": [
+			{"id": "freeze_water", "how": "use", "hint": "Water: freezes a path", "text": "Right-click water to freeze the surface around that spot, 5 blocks across."},
+			{"id": "freeze_lava", "how": "use", "hint": "Lava: turns the source into obsidian", "text": "Right-click a lava source to turn it into obsidian."},
+			{"id": "chill", "how": "entity", "hint": "Mob: slows it and hurts it with frost", "text": "Right-click a mob to freeze it: it's slowed and takes frost damage for about 8 seconds. The undead don't feel the cold, and villagers and saddled mounts are spared."},
+			{"id": "douse", "how": "sneak_use", "hint": "Air: puts out you and fires nearby", "text": "Sneak and right-click the air to put yourself out, along with any fire within 4 blocks."}
+		]},
+		{"id": "furnace_minecart", "group": "forgotten", "talents": [
+			{"id": "smelt", "how": "with", "hint": "With raw ore or food: smelts 8 for 1 coal", "text": "Right-click the placed minecart with anything a furnace can smelt, except tools and armor: it smelts up to 8 at once for one coal or charcoal you carry."},
+			{"id": "coal_block", "how": "with", "hint": "With a block of coal: fills it up in one go", "text": "Now takes blocks of coal: as many of the nine pieces as fit go in at once, and you get the rest back."},
+			{"id": "whistle", "how": "with", "hint": "Sneak + empty hand: clears the track", "text": "Sneak and right-click it with an empty hand to blow the whistle: mobs within 8 blocks are pushed away from it. Every 3 seconds."}
+		]},
+
+		{"id": "nautilus_shell", "group": "single", "talents": [
+			{"id": "deep_breath", "how": "use", "hint": "Air: 45 s of Water Breathing", "text": "Right-click to breathe from the shell: 45 seconds of Water Breathing. The shell stays, and needs 2 minutes to fill up again."},
+			{"id": "pocket_sea", "how": "block", "hint": "Empty cauldron: fills it with water", "text": "Right-click an empty cauldron to pour the sea out of the shell and fill it with water, even in the Nether. The shell stays."},
+			{"id": "dolphin_gift", "how": "entity", "hint": "Dolphin: 3 min of Dolphin's Grace", "text": "Give it to a dolphin for 3 minutes of Dolphin's Grace."}
+		]},
+		{"id": "heart_of_the_sea", "group": "single", "talents": [
+			{"id": "call_rain", "how": "use", "hint": "Air: calls the rain, or sends it away", "text": "Right-click under the open sky to call the rain, or to send it away. Once every 10 minutes."},
+			{"id": "sea_blood", "how": "offhand", "hint": "In water: Conduit Power", "text": "Hold it in your off hand in water for Conduit Power, without a conduit."},
+			{"id": "sea_sense", "how": "sneak_use", "hint": "Air: finds the nearest ocean monument", "text": "Sneak and right-click to feel how far away the nearest ocean monument is, and in which direction."}
+		]},
+		{"id": "echo_shard", "group": "single", "talents": [
+			{"id": "sonar", "how": "use", "hint": "Air: shows every mob nearby, through walls", "text": "Right-click for a sonar ping: every mob within 24 blocks glows through walls for 6 seconds. The shard stays. Every 10 seconds."},
+			{"id": "echo_step", "how": "sneak_use", "hint": "Air: takes you back to where you died", "text": "Sneak and right-click to return to where you last died, or to the nearest safe spot within 8 blocks of it, if it is in this dimension. Uses up the shard."},
+			{"id": "awaken", "how": "block", "hint": "Sculk shrieker: lets it summon a warden", "text": "Right-click a sculk shrieker you placed yourself to wake it up, so that it can summon a warden like a natural one."}
+		]},
+		{"id": "disc_fragment_5", "group": "single", "talents": [
+			{"id": "scratch", "how": "use", "hint": "Air: monsters lose track of you", "text": "Right-click to scratch it. The noise makes monsters within 12 blocks forget their target for 5 seconds. The fragment stays. Every 20 seconds."},
+			{"id": "press_copy", "how": "block", "hint": "Jukebox with a disc: copies the disc", "text": "Right-click a jukebox that has a disc in it to press a copy of that disc. Every 3 seconds."},
+			{"id": "creeper_deal", "how": "entity", "hint": "Creeper: trades you a music disc", "text": "Hand it to a creeper. It leaves in a puff of smoke and you get one of the discs creepers drop, no skeleton needed."}
+		]},
+		{"id": "prismarine_crystals", "group": "single", "talents": [
+			{"id": "revive_coral", "how": "block", "hint": "Dead coral: brings it back to life", "text": "Right-click dead coral of any shape to bring it back to life. This only works in water or right next to it."},
+			{"id": "sea_eyes", "how": "use", "hint": "Under water: 90 s of Night Vision", "text": "Right-click under water to crush one into your eyes: 90 seconds of Night Vision."},
+			{"id": "sea_pickle", "how": "craft", "hint": "+ kelp: 2 sea pickles", "text": "Craft it with kelp for 2 sea pickles.",
+				"recipe": {"shapeless": ["prismarine_crystals", "kelp"], "result": "sea_pickle", "count": 2, "category": "misc"}}
+		]},
+		{"id": "heavy_core", "group": "single", "since": "1.21.1", "talents": [
+			{"id": "slam", "how": "sneak_block", "hint": "Ground: a shockwave", "text": "Sneak and right-click the ground to slam it down: mobs within 5 blocks take 6 damage and are thrown into the air. Every 8 seconds."},
+			{"id": "anchor", "how": "offhand", "hint": "Hits and explosions don't move you", "text": "Hold it in your off hand, and neither hits nor explosions knock you back. Only the wings of the ender dragon and the roar of a ravager still do."},
+			{"id": "smith", "how": "block", "hint": "Worn anvil: hammers it back into shape", "text": "Right-click a chipped or damaged anvil to repair it by one step. Once every 5 minutes."}
+		]},
+		{"id": "nether_star", "group": "single", "talents": [
+			{"id": "starlight", "how": "use", "hint": "Air: burns the undead nearby", "text": "Right-click for a flash of starlight: undead mobs within 16 blocks catch fire for 8 seconds. Every 45 seconds."},
+			{"id": "recharge", "how": "block", "hint": "Respawn anchor: charges it fully", "text": "Right-click a respawn anchor to charge it fully. The star stays. Once every 10 minutes."},
+			{"id": "wither_ward", "how": "offhand", "hint": "The Wither effect wears off at once", "text": "Hold it in your off hand and the Wither effect wears off right away."}
+		]},
+		{"id": "shulker_shell", "group": "single", "talents": [
+			{"id": "float", "how": "use", "hint": "Air: up you go, then a soft landing", "text": "Right-click to float upwards for 3 seconds and then drift down safely. The shell stays, and rests for 30 seconds."},
+			{"id": "uplift", "how": "entity", "hint": "Mob: makes it levitate", "text": "Right-click a mob to make it levitate for 5 seconds. The shell stays, and rests for as long."},
+			{"id": "shell_up", "how": "offhand", "hint": "While sneaking: Resistance II", "text": "Hold it in your off hand and sneak to hide behind it: Resistance II for as long as you stay down."}
+		]},
+		{"id": "dragon_breath", "group": "single", "talents": [
+			{"id": "exhale", "how": "use", "hint": "Air: breathes out a harmful cloud", "text": "Right-click to breathe out a cloud in front of you, one at a time. It hurts every mob in it for 6 seconds. You keep the bottle."},
+			{"id": "chorus_youth", "how": "block", "hint": "Dead chorus flower: grows again", "text": "Right-click a chorus flower that has stopped growing to make it young again. You keep the bottle."},
+			{"id": "end_stone", "how": "craft", "hint": "+ 8 cobblestone: 8 end stone", "text": "Craft it with 8 cobblestone for 8 end stone.",
+				"recipe": {"shaped": ["CCC", "CBC", "CCC"], "key": {"C": "cobblestone", "B": "dragon_breath"}, "result": "end_stone", "count": 8, "category": "building"}}
+		]},
+		{"id": "recovery_compass", "group": "single", "talents": [
+			{"id": "last_words", "how": "use", "hint": "Air: tells where you died", "text": "Right-click to read the exact place where you last died, in any dimension."},
+			{"id": "gather", "how": "sneak_use", "hint": "Air: pulls in dropped items nearby", "text": "Sneak and right-click to pull every dropped item and experience orb within 16 blocks to you, except what is closer to another player. Every 20 seconds."},
+			{"id": "second_chance", "how": "offhand", "hint": "Near your last death: Speed and Resistance", "text": "Hold it in your off hand within 32 blocks of where you last died for Speed II and Resistance I."}
+		]},
+		{"id": "spyglass", "group": "single", "talents": [
+			{"id": "spotter", "how": "look", "hint": "At a mob: marks it, shows its health", "text": "Look at a mob up to 96 blocks away: it glows for 10 seconds, and you see its health and distance. Pets and bosses don't glow."},
+			{"id": "rangefinder", "how": "look", "hint": "At a block: shows how far it is", "text": "Look at a block to see how far away it is, up to 256 blocks."},
+			{"id": "forecast", "how": "look", "hint": "At the sky: a weather forecast", "text": "Look up at the open sky to read when the weather is going to change."}
+		]},
+
+		{"id": "rabbit_hide", "group": "double", "talents": [
+			{"id": "hare_steps", "how": "use", "hint": "Air: Jump Boost II and Speed", "text": "Right-click to wrap your feet in it: 20 seconds of Jump Boost II and Speed I."},
+			{"id": "patch", "how": "sneak_use", "hint": "Air: patches worn leather armor", "text": "Sneak and right-click to patch the most worn piece of leather armor you're wearing, by 25 durability."},
+			{"id": "bundle", "how": "craft", "hint": "6 hides + 2 string: a bundle", "text": "Six hides and two pieces of string make a bundle.",
+				"recipe": {"shaped": ["SHS", "H H", "HHH"], "key": {"S": "string", "H": "rabbit_hide"}, "result": "bundle", "category": "equipment"}},
+			{"id": "bookbinding", "how": "craft", "hint": "+ 3 paper: a book", "text": "Binds a book, just like leather does.",
+				"recipe": {"shapeless": ["paper", "paper", "paper", "rabbit_hide"], "result": "book", "category": "misc"}}
+		]},
+		{"id": "phantom_membrane", "group": "double", "talents": [
+			{"id": "parachute", "how": "use", "hint": "While falling: Slow Falling", "text": "Right-click while you're falling to unfold it as a parachute: 10 seconds of Slow Falling."},
+			{"id": "sleepless", "how": "sneak_use", "hint": "Air: keeps phantoms away for 3 days", "text": "Sneak and right-click to feel as if you just slept, so phantoms stay away for another three days."},
+			{"id": "dim_glass", "how": "craft", "hint": "4 + glass: 2 tinted glass", "text": "Four membranes around a block of glass make 2 tinted glass, no amethyst needed.",
+				"recipe": {"shaped": [" M ", "MGM", " M "], "key": {"M": "phantom_membrane", "G": "glass"}, "result": "tinted_glass", "count": 2, "category": "building"}}
+		]},
+		{"id": "glow_ink_sac", "group": "double", "talents": [
+			{"id": "splat", "how": "entity", "hint": "Mob: makes it glow for a minute", "text": "Right-click a mob to splash it with ink: it glows for a minute."},
+			{"id": "paint", "how": "block", "hint": "Block: paints glow lichen on it", "text": "Right-click the side of a solid block to paint a patch of glow lichen on it."},
+			{"id": "ink_cloud", "how": "sneak_use", "hint": "Air: hides you in a cloud of ink", "text": "Sneak and right-click to squirt a cloud of ink: monsters within 6 blocks lose sight of you, and you're invisible for 6 seconds."},
+			{"id": "spectral", "how": "craft", "hint": "+ 8 arrows: 8 spectral arrows", "text": "Eight arrows around an ink sac make 8 spectral arrows.",
+				"recipe": {"shaped": ["AAA", "AIA", "AAA"], "key": {"A": "arrow", "I": "glow_ink_sac"}, "result": "spectral_arrow", "count": 8, "category": "equipment"}}
+		]},
+		{"id": "armadillo_scute", "group": "double", "since": "1.21.1", "talents": [
+			{"id": "curl_up", "how": "use", "hint": "Air: curl up, Resistance IV but slow", "text": "Right-click to curl up like an armadillo: Resistance IV for 5 seconds, but you can hardly move. The scute stays, and rests for 40 seconds."},
+			{"id": "armor_plate", "how": "sneak_use", "hint": "Air: repairs worn armor", "text": "Sneak and right-click to repair the most worn piece of armor you're wearing by 50 durability, whatever it's made of."},
+			{"id": "chainmail", "how": "craft", "hint": "With iron nuggets: chainmail armor", "text": "Together with iron nuggets it makes chainmail armor, one scute in the middle of each piece.",
+				"recipes": [
+					{"name": "helmet", "shaped": ["NSN", "N N"], "key": {"N": "iron_nugget", "S": "armadillo_scute"}, "result": "chainmail_helmet", "category": "equipment"},
+					{"name": "chestplate", "shaped": ["N N", "NSN", "NNN"], "key": {"N": "iron_nugget", "S": "armadillo_scute"}, "result": "chainmail_chestplate", "category": "equipment"},
+					{"name": "leggings", "shaped": ["NSN", "N N", "N N"], "key": {"N": "iron_nugget", "S": "armadillo_scute"}, "result": "chainmail_leggings", "category": "equipment"},
+					{"name": "boots", "shaped": ["N N", "NSN"], "key": {"N": "iron_nugget", "S": "armadillo_scute"}, "result": "chainmail_boots", "category": "equipment"}
+				]}
+		]},
+		{"id": "clock", "group": "double", "talents": [
+			{"id": "almanac", "how": "use", "hint": "Air: day, time, and how long until dark", "text": "Right-click for the day, the exact time and how long you have until monsters come out, or until morning."},
+			{"id": "hurry", "how": "block", "hint": "Growing plant: speeds it up", "text": "Right-click a crop, sapling or other growing plant to make time fly for it. Every 30 seconds."},
+			{"id": "stop_time", "how": "sneak_use", "hint": "Air: freezes mobs around you", "text": "Sneak and right-click to stop the clock for every mob within 8 blocks: they stand still for 5 seconds. Once a minute."}
+		]},
+		{"id": "brush", "group": "double", "talents": [
+			{"id": "clean", "how": "block", "hint": "Mossy blocks: brushes the moss off", "text": "Right-click mossy cobblestone or mossy stone bricks of any shape to brush them clean. The moss comes off as a moss carpet."},
+			{"id": "sift", "how": "block", "hint": "Gravel: flint, and sand is left", "text": "Right-click gravel to sift it: you always get a flint, and sand is left behind."},
+			{"id": "groom", "how": "entity", "hint": "Your pet: heals it", "text": "Right-click your own pet to groom it: it heals 4 hearts. Cats leave a piece of string behind. Every 30 seconds."}
+		]},
+		{"id": "popped_chorus_fruit", "group": "double", "talents": [
+			{"id": "blink", "how": "use", "hint": "Air: blink 8 blocks ahead", "text": "Right-click to blink up to 8 blocks in the direction you're looking. Unlike the raw fruit, you decide where to."},
+			{"id": "scatter", "how": "entity", "hint": "Mob: teleports it away", "text": "Right-click a mob to send it somewhere random within 16 blocks."},
+			{"id": "pearl", "how": "craft", "hint": "4 + emerald: an ender pearl", "text": "Four of them around an emerald make an ender pearl.",
+				"recipe": {"shaped": [" P ", "PEP", " P "], "key": {"P": "popped_chorus_fruit", "E": "emerald"}, "result": "ender_pearl", "category": "misc"}}
+		]},
+		{"id": "torchflower", "group": "sniffer", "talents": [
+			{"id": "bright_eyes", "how": "offhand", "hint": "Night Vision", "text": "Hold it in your off hand for Night Vision."},
+			{"id": "ignite", "how": "entity", "hint": "Mob: sets it on fire", "text": "Right-click a mob to set it on fire for 8 seconds. Villagers, saddled mounts and anyone who'd rather have the flower are spared."},
+			{"id": "torches", "how": "craft", "hint": "+ stick: 8 torches", "text": "Craft it with a stick for 8 torches. It's in the name.",
+				"recipe": {"shaped": ["F", "S"], "key": {"F": "torchflower", "S": "stick"}, "result": "torch", "count": 8, "category": "misc"}}
+		]},
+		{"id": "pitcher_plant", "group": "sniffer", "talents": [
+			{"id": "sip", "how": "use", "hint": "Air: heals, washes away bad effects", "text": "Right-click to drink from it: it heals 3 hearts and washes away harmful effects."},
+			{"id": "watering_can", "how": "block", "hint": "Farmland or crop: waters the field", "text": "Right-click farmland or a crop to water the field, 7 blocks across, and help the crops along. The plant stays. Every 30 seconds."},
+			{"id": "bug_trap", "how": "entity", "hint": "Small bug: swallows it, gives slime", "text": "Right-click a silverfish, endermite or cave spider: the plant swallows it whole and leaves you 2 slimeballs."}
+		]}
+	]
+}

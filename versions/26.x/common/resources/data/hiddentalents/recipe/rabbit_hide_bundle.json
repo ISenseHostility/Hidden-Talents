@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		"SHS",
+		"H H",
+		"HHH"
+	],
+	"key": {
+		"S": "minecraft:string",
+		"H": "minecraft:rabbit_hide"
+	},
+	"result": {
+		"id": "minecraft:bundle"
+	}
+}

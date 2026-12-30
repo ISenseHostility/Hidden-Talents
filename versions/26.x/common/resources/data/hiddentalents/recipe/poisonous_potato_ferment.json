@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"minecraft:poisonous_potato",
+		"minecraft:sugar",
+		"minecraft:brown_mushroom"
+	],
+	"result": {
+		"id": "minecraft:fermented_spider_eye"
+	}
+}

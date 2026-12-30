@@ -1,0 +1,123 @@
+name: Publish to CurseForge
+
+# Started by hand: Actions > Publish to CurseForge > Run workflow. docs/publishing.md has all the steps.
+# Needs the secret CURSEFORGE_TOKEN and the variable CURSEFORGE_PROJECT_ID (Settings > Secrets and variables > Actions).
+#
+# If an upload fails halfway, use "Re-run failed jobs". It skips the files that are already up.
+on:
+  workflow_dispatch:
+    inputs:
+      # Both on "all" publishes everything. One of them publishes a line or a loader, both together a single jar.
+      minecraft:
+        description: Minecraft version
+        type: choice
+        options: [all, 1.20.1, 1.21.1, 26.x]
+        default: all
+      loader:
+        description: Loader
+        type: choice
+        options: [all, fabric, forge, neoforge]
+        default: all
+      release-type:
+        description: Release type
+        type: choice
+        options: [release, beta, alpha]
+        default: release
+      changelog:
+        description: 'What is new (Markdown, \n for a new line; empty: what CHANGELOG.md says about this version)'
+        type: string
+        default: ''
+      dry-run:
+        description: 'Dry run: build and check everything, but upload nothing'
+        type: boolean
+        default: true
+
+run-name: "${{ inputs.dry-run && 'Dry run' || 'Publish' }} (Minecraft: ${{ inputs.minecraft }}, loader: ${{ inputs.loader }}, ${{ inputs.release-type }})"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-to-curseforge
+  cancel-in-progress: false
+
+jobs:
+  # Takes seconds, so that a typo doesn't show up only after the build.
+  check:
+    name: Check the settings
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Look for the secret and the variable
+        env:
+          # Only whether there is a token. The token itself goes to a single step, the one that uploads.
+          HAS_TOKEN: ${{ secrets.CURSEFORGE_TOKEN != '' }}
+          PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+        run: |
+          fine=true
+          if [ "$HAS_TOKEN" != true ]; then
+            echo "::error title=No API token::The secret CURSEFORGE_TOKEN is missing. Add it under Settings > Secrets and variables > Actions > Secrets. docs/publishing.md says how to get one."
+            fine=false
+          fi
+          if ! [[ "$PROJECT_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error title=No project ID::The variable CURSEFORGE_PROJECT_ID is missing or not a number. Add it under Settings > Secrets and variables > Actions > Variables. The number is on the right side of the CurseForge project page."
+            fine=false
+          fi
+          [ "$fine" = true ]
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Look at the choices and the changelog
+        env:
+          MINECRAFT: ${{ inputs.minecraft }}
+          LOADER: ${{ inputs.loader }}
+          CHANGELOG: ${{ inputs.changelog }}
+        run: python3 scripts/publish.py --check --line="$MINECRAFT" --loader="$LOADER" --changelog="$CHANGELOG"
+
+  # Builds and checks all jars, tries them on real servers, and keeps them as the artifact "jars".
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+
+  # A job of its own, so that nothing that ran during the build is around when the token is.
+  upload:
+    name: Upload
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: jars
+          path: dist
+      # A pattern, because a name would be an error on the first attempt, when there is nothing yet.
+      - name: Get the list of what an earlier attempt of this run uploaded
+        uses: actions/download-artifact@v8
+        with:
+          pattern: published
+          merge-multiple: true
+          path: build/published
+      - name: Upload to CurseForge
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          MINECRAFT: ${{ inputs.minecraft }}
+          LOADER: ${{ inputs.loader }}
+          RELEASE_TYPE: ${{ inputs.release-type }}
+          CHANGELOG: ${{ inputs.changelog }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          options=(--line="$MINECRAFT" --loader="$LOADER" --type="$RELEASE_TYPE" --changelog="$CHANGELOG")
+          if [ "$DRY_RUN" != false ]; then options+=(--dry-run); fi
+          python3 scripts/publish.py "${options[@]}"
+      - name: Keep the list of what was uploaded
+        if: always() && !inputs.dry-run
+        uses: actions/upload-artifact@v7
+        with:
+          name: published
+          path: build/published/*.json
+          if-no-files-found: ignore
+          overwrite: true
