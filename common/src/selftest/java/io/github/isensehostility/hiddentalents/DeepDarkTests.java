@@ -100,22 +100,22 @@ final class DeepDarkTests {
 			wither.discard();
 			wolf.discard();
 		}).after(20, stage -> {
+			stage.equal("mobs", 4, stage.mobs().size());
 			for (Mob mob : stage.mobs()) {
 				boolean snared = mob.hasCustomName();
 				double moved = mob.getX() - stage.middle(-3, 0, 0).x;
 				String what = Compat.id(mob.getType()) + (snared ? " in the vein" : "") + " moved by " + moved;
 				stage.check(what, snared ? moved < 0.3 : moved > 1.5);
+				if (!snared) {
+					// The ghast would fly out of sight and could come back later.
+					mob.discard();
+				}
 			}
-			stage.equal("mobs", 4, stage.mobs().size());
 		}).after(110, stage -> {
 			for (Mob mob : stage.mobs()) {
 				stage.check("the vein is gone after 6 seconds", !Compat.hasEffect(mob, "slowness"));
-				if (mob.hasCustomName()) {
-					mob.setPos(stage.middle(-3, 5, Compat.id(mob.getType()).equals("cow") ? -4 : 4));
-					mob.setDeltaMovement(1, 0, 0);
-				} else {
-					mob.discard();
-				}
+				mob.setPos(stage.middle(-3, 5, Compat.id(mob.getType()).equals("cow") ? -4 : 4));
+				mob.setDeltaMovement(1, 0, 0);
 			}
 		}).after(10, stage -> {
 			for (Mob mob : stage.mobs()) {

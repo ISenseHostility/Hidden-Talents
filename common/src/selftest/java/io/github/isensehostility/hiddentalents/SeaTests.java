@@ -437,16 +437,18 @@ final class SeaTests {
 
 		// Mobs that were hit don't let go as easily.
 		test("glow_ink_sac.ink_cloud", stage -> {
-			stage.spawn("husk", 2, 0, 4);
-			stage.spawn("hoglin", -2, 0, 4);
-			// Being hit twice could push the husk off the stage.
-			for (BlockPos pos : BlockPos.betweenClosed(stage.at(-8, 0, 8), stage.at(8, 2, 8))) {
-				stage.set(pos, "glass");
-			}
+			stage.spawn("husk", 2, 0, 3);
+			stage.spawn("hoglin", -2, 0, 3);
+			stage.fence();
 			// Mobs share how far they can see, and the last test may have left that at almost nothing. They look around once a second.
 		}).after(25, stage -> {
 			stage.equal("mobs", 2, stage.mobs().size());
-			stage.mobs().forEach(mob -> Compat.hurt(stage.level, mob, stage.player, 1));
+			for (Mob mob : stage.mobs()) {
+				// Back to where they were, because the cloud doesn't reach far.
+				mob.getNavigation().stop();
+				mob.setPos(stage.middle(Compat.id(mob.getType()).equals("husk") ? 2 : -2, 0, 3).subtract(0, 0.5, 0));
+				Compat.hurt(stage.level, mob, stage.player, 1);
+			}
 		}).after(5, stage -> {
 			for (Mob mob : stage.mobs()) {
 				stage.check(Compat.id(mob.getType()) + " is angry", isAfter(mob, stage));

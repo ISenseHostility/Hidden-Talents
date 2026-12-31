@@ -143,6 +143,15 @@ final class Stage {
 		return entity;
 	}
 
+	/** For mobs that hit or chase each other, or else they fall off sooner or later. */
+	void fence() {
+		for (BlockPos pos : BlockPos.betweenClosed(at(-SIZE, 0, -SIZE), at(SIZE, 2, SIZE))) {
+			if (Math.abs(pos.getX() - CENTER.getX()) == SIZE || Math.abs(pos.getZ() - CENTER.getZ()) == SIZE) {
+				set(pos, "glass");
+			}
+		}
+	}
+
 	/**
 	 * Light is worked out on another thread, which only starts when there is time left between two ticks. On a busy computer,
 	 * that can take longer than the ticks a test waits, so this starts it.

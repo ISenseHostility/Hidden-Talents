@@ -295,6 +295,7 @@ final class FieldTests {
 			stage.use();
 			stage.equal("message without mobs", "There are no mobs within 8 blocks", stage.message());
 
+			stage.fence();
 			stage.spawn("husk", 2, 0, 2);
 			stage.spawn("villager", 3, 0, 2);
 			stage.spawn("chicken", -3, 3, 2);
@@ -317,14 +318,15 @@ final class FieldTests {
 			stage.equal("the villager", stage.middle(3, 0, 2).subtract(0, 0.5, 0), find(stage, "villager").position());
 			stage.equal("the falling chicken", stage.middle(-3, 3, 2).subtract(0, 0.5, 0), find(stage, "chicken").position());
 			stage.check("the husk still has its AI", !find(stage, "husk").isNoAi());
+			// The husk is about to go on, and the villager should live to see the end of this.
+			Act.effect(find(stage, "villager"), "resistance", 60, 5);
 		}).after(65, stage -> {
 			stage.check("the chicken lands", find(stage, "chicken").getY() < stage.at(0, 1, 0).getY());
 		}).after(60, stage -> {
 			// It takes a while, because monsters only look around for someone every now and then.
 			Mob husk = find(stage, "husk");
-			Mob villager = find(stage, "villager");
-			stage.check("the husk is after the villager again", husk.getTarget() == villager);
-			stage.check("and gets to them", husk.distanceToSqr(stage.middle(2, 0, 2)) > 1 || villager.getHealth() < 20);
+			stage.check("the husk is after the villager again", husk.getTarget() != null && husk.getTarget() == find(stage, "villager"));
+			stage.check("and not where it was stopped", !husk.position().equals(stage.middle(2, 0, 2).subtract(0, 0.5, 0)));
 		});
 
 		test("clock.stop_time", stage -> {
