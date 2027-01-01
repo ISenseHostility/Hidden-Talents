@@ -33,7 +33,7 @@ body:
     attributes:
       label: Hidden Talents version
       description: The number at the end of the name of the mod's jar file.
-      placeholder: 1.0.0
+      placeholder: 1.0.1
     validations:
       required: true
   - type: dropdown

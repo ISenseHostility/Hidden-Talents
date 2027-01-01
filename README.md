@@ -67,6 +67,7 @@ Point at one of the 28 items in your inventory and hold **Shift**. The tooltip l
 - **Clicks only count from your main hand.** An item in your off hand never goes off by accident.
 - **No tricks on the audience.** Talents don't work against other players, what they're riding, or anyone's pets. You can groom your own with a brush, and it likes that.
 - **Bosses are unimpressed.** The ender dragon, elder guardian, warden and wither can't be hurt, held or moved this way. Wardens do have a weak spot for the soulshale's lullaby. Data packs [can change](#settings) who is on this list.
+- **Someone else's land is someone else's stage.** If a mod protects it, talents don't change its blocks or bother its mobs, not even from across the border.
 - **Some acts need a rest.** If a talent isn't ready yet, you read above your hotbar how long it still takes.
 
 <a name="the-talents"></a>
@@ -153,7 +154,7 @@ All that digging, for a flower.
 
 **LTS** means long-term support: Hidden Talents keeps getting updates for all three, on every loader.
 
-The name of a file says what it is for. `hidden-talents-fabric-26.x-1.0.0.jar` is version 1.0.0 of the mod, for Fabric on Minecraft 26.x.
+The name of a file says what it is for. `hidden-talents-fabric-26.x-1.0.1.jar` is version 1.0.1 of the mod, for Fabric on Minecraft 26.x.
 
 Older versions of Minecraft don't have every item yet, so the cast gets smaller:
 
@@ -202,6 +203,9 @@ Check that the item is in your main hand, and whether the talent wants you to sn
 
 **Can other players use talents against me?**<br>
 No, they only work on mobs, and they leave everyone's pets and mounts alone.
+
+**Does it respect claimed land?**<br>
+Yes. Talents ask the mod that protects the land, and what you can't do there by hand, they can't either. That's tested with [Open Parties and Claims](https://www.curseforge.com/minecraft/mc-mods/open-parties-and-claims).
 
 **Can I add it to a world I already have, and take it out again?**<br>
 Yes, both. The items you have get their talents right away, and nothing goes missing from your world without the mod.
