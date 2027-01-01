@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
@@ -170,6 +171,32 @@ final class FieldTests {
 	// ---- clock
 
 	private static void clock() {
+		test("clock.hurry", stage -> {
+			BlockPos stem = stage.at(0, 1, 2);
+			BlockPos flower = stage.at(1, 1, 2);
+			stage.set(stem.below(), "end_stone");
+			stage.set(stem, "chorus_plant");
+			stage.set(flower, "chorus_flower");
+			BlockState before = stage.state(flower);
+			stage.protectEast(1);
+			stage.hold("clock", 1);
+			stage.useOn(stem);
+			stage.equal("the flower that hangs over protected land", before, stage.state(flower));
+			stage.equal("message", "This land is protected", stage.message());
+			stage.equal("rest after that", 0, Rest.left(stage.player, "clock.hurry"));
+		});
+
+		test("clock.stop_time", stage -> {
+			Mob theirs = stage.summon("husk", 3, 0, 0);
+			Mob wild = stage.summon("husk", -3, 0, 0);
+			stage.protectEast(2);
+			stage.hold("clock", 1);
+			stage.sneak(true);
+			stage.use();
+			stage.check("one on protected land goes on", !Compat.hasEffect(theirs, "slowness"));
+			stage.check("one outside stops", Compat.hasEffect(wild, "slowness"));
+		});
+
 		test("clock.almanac", stage -> {
 			stage.hold("clock", 1);
 			String[][] times = {
@@ -385,6 +412,53 @@ final class FieldTests {
 	private static void iceCrystal() {
 		test("ice_crystal.freeze_water", stage -> {
 			pool(stage, "water");
+			stage.protectEast(1);
+			stage.look(0, 23.4F);
+			stage.hold("ice_crystal", 5);
+			stage.use();
+			stage.equal("the water outside", "ice", stage.block(stage.at(0, -1, 4)));
+			stage.equal("the water on protected land", "water", stage.block(stage.at(1, -1, 4)));
+			stage.equal("left", 4, stage.count("ice_crystal"));
+		});
+
+		test("ice_crystal.freeze_water", stage -> {
+			pool(stage, "water");
+			stage.protectEast(-8);
+			stage.look(0, 23.4F);
+			stage.hold("ice_crystal", 5);
+			stage.use();
+			stage.equal("the water", "water", stage.block(stage.at(0, -1, 4)));
+			stage.equal("message", "This land is protected", stage.message());
+			stage.equal("left", 5, stage.count("ice_crystal"));
+		});
+
+		test("ice_crystal.freeze_lava", stage -> {
+			BlockPos lava = stage.at(0, -1, 3);
+			stage.set(lava.below(), "stone");
+			stage.set(lava, "lava");
+			stage.protectEast(0);
+			stage.look(0, 30);
+			stage.hold("ice_crystal", 5);
+			stage.use();
+			stage.equal("protected lava", "lava", stage.block(lava));
+			stage.equal("message", "This land is protected", stage.message());
+			stage.equal("left", 5, stage.count("ice_crystal"));
+		});
+
+		test("ice_crystal.douse", stage -> {
+			stage.set(stage.at(2, 0, 0), "fire");
+			stage.protectEast(2);
+			stage.look(0, -45);
+			stage.sneak(true);
+			stage.hold("ice_crystal", 5);
+			stage.use();
+			stage.equal("a fire on protected land", "fire", stage.block(stage.at(2, 0, 0)));
+			stage.equal("message", "This land is protected", stage.message());
+			stage.equal("left", 5, stage.count("ice_crystal"));
+		});
+
+		test("ice_crystal.freeze_water", stage -> {
+			pool(stage, "water");
 			stage.summon("cow", 1, -1, 5);
 			stage.set(stage.at(-1, -1, 5), Compat.block("oak_slab").defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true));
 			stage.set(stage.at(-2, 0, 6), "lily_pad");
@@ -539,6 +613,16 @@ final class FieldTests {
 
 	private static void torchflower() {
 		test("torchflower.ignite", stage -> {
+			Mob cow = stage.summon("cow", 0, 0, 2);
+			stage.protectEast(0);
+			stage.hold("torchflower", 5);
+			stage.useOn(cow);
+			stage.check("a cow on protected land doesn't burn", !cow.isOnFire());
+			stage.equal("message", "This land is protected", stage.message());
+			stage.equal("left", 5, stage.count("torchflower"));
+		});
+
+		test("torchflower.ignite", stage -> {
 			Mob pig = stage.summon("pig", 2, 0, 2);
 			stage.hold("saddle", 1);
 			stage.useOn(pig);
@@ -600,6 +684,17 @@ final class FieldTests {
 	// ---- pitcher plant
 
 	private static void pitcherPlant() {
+		test("pitcher_plant.watering_can", stage -> {
+			for (int x = -1; x <= 1; x++) {
+				stage.set(stage.at(x, -1, 2), "farmland");
+			}
+			stage.protectEast(1);
+			stage.hold("pitcher_plant", 5);
+			stage.useOn(stage.at(0, -1, 2));
+			stage.equal("moisture outside", 7, stage.state(stage.at(-1, -1, 2)).getValue(BlockStateProperties.MOISTURE));
+			stage.equal("moisture on protected land", 0, stage.state(stage.at(1, -1, 2)).getValue(BlockStateProperties.MOISTURE));
+		});
+
 		test("pitcher_plant.sip", stage -> {
 			stage.hold("pitcher_plant", 5);
 			stage.use();

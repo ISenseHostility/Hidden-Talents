@@ -1,22 +1,29 @@
 package io.github.isensehostility.hiddentalents;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @Mod(HiddenTalents.MOD_ID)
 public final class NeoForgeEntry {
 	public NeoForgeEntry() {
-		HiddenTalents.init(FMLPaths.CONFIGDIR.get());
+		HiddenTalents.init(FMLPaths.CONFIGDIR.get(), new Events());
 		// After everyone else, so that mods that protect land have their say first.
 		NeoForge.EVENT_BUS.addListener(EventPriority.LOW, NeoForgeEntry::useItem);
 		NeoForge.EVENT_BUS.addListener(EventPriority.LOW, NeoForgeEntry::useOnBlock);
@@ -56,5 +63,18 @@ public final class NeoForgeEntry {
 
 	private static void tick(ServerTickEvent.Post event) {
 		HiddenTalents.serverTick(event.getServer());
+	}
+
+	private static final class Events implements Protection {
+		@Override
+		public boolean mayChange(ServerPlayer player, ServerLevel level, BlockPos pos) {
+			BlockSnapshot block = BlockSnapshot.create(level.dimension(), level, pos);
+			return !NeoForge.EVENT_BUS.post(new BlockEvent.EntityPlaceEvent(block, level.getBlockState(pos), player)).isCanceled();
+		}
+
+		@Override
+		public boolean mayAttack(ServerPlayer player, Entity entity) {
+			return !NeoForge.EVENT_BUS.post(new AttackEntityEvent(player, entity)).isCanceled();
+		}
 	}
 }

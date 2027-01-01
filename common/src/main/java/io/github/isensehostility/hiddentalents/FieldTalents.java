@@ -203,14 +203,22 @@ final class FieldTalents {
 			.does(act -> {
 				BlockPos end = growingEnd(act.level, act.pos());
 				boolean grown = false;
+				boolean refused = false;
 				// Things may have turned into something else each time, so look again.
-				for (int i = 0; i < 40 && isGrowing(act.level.getBlockState(end)) && act.mayEdit(end); i++) {
+				for (int i = 0; i < 40 && isGrowing(act.level.getBlockState(end)); i++) {
+					if (!act.mayEdit(end)) {
+						refused = true;
+						break;
+					}
 					BlockState before = act.level.getBlockState(end);
 					before.randomTick(act.server(), end, act.level.getRandom());
 					BlockPos next = growingEnd(act.level, end);
 					// Bamboo stays the same when it gets longer, there's just more of it.
 					grown |= act.level.getBlockState(end) != before || !next.equals(end);
 					end = next;
+				}
+				if (!grown && refused) {
+					return act.refuse();
 				}
 				if (!grown) {
 					act.say("cannot_grow", "This can't grow here right now");
@@ -399,8 +407,13 @@ final class FieldTalents {
 					BlockState ice = Compat.block("ice").defaultBlockState();
 					boolean frozen = false;
 					boolean occupied = false;
+					boolean refused = false;
 					for (BlockPos pos : BlockPos.betweenClosed(water.offset(-2, 0, -2), water.offset(2, 0, 2))) {
-						if (!canFreeze(act.level, pos) || !act.mayEdit(pos)) {
+						if (!canFreeze(act.level, pos)) {
+							continue;
+						}
+						if (!act.mayEdit(pos)) {
+							refused = true;
 							continue;
 						}
 						// Whoever swims there, the player included, would be stuck in it.
@@ -414,6 +427,8 @@ final class FieldTalents {
 					if (!frozen) {
 						if (occupied) {
 							act.say("water_occupied", "This water can't freeze while someone is in it");
+						} else if (refused) {
+							act.refuse();
 						}
 						return false;
 					}
@@ -431,7 +446,7 @@ final class FieldTalents {
 				.does(act -> {
 					BlockPos lava = source(act, "lava");
 					if (!act.mayEdit(lava)) {
-						return false;
+						return act.refuse();
 					}
 					act.level.setBlock(lava, Compat.block("obsidian").defaultBlockState(), 3);
 					act.soundAt(Vec3.atCenterOf(lava), "block.lava.extinguish", 1, 1);
@@ -442,6 +457,7 @@ final class FieldTalents {
 		}
 
 		entity("ice_crystal", "chill")
+			.hostile()
 			.when(act -> act.isTarget() && !wantsClick(act))
 			.does(act -> {
 				Mob mob = act.mob();
@@ -497,7 +513,7 @@ final class FieldTalents {
 		}
 		List<BlockPos> fires = fires(act).stream().filter(act::mayEdit).toList();
 		if (fires.isEmpty() && !act.player.isOnFire()) {
-			return false;
+			return act.refuse();
 		}
 		for (BlockPos fire : fires) {
 			act.level.removeBlock(fire, false);
@@ -561,6 +577,7 @@ final class FieldTalents {
 			});
 
 		entity("torchflower", "ignite")
+			.hostile()
 			.when(act -> act.isTarget() && !wantsClick(act))
 			.does(act -> {
 				Mob mob = act.mob();
@@ -608,6 +625,7 @@ final class FieldTalents {
 			.does(FieldTalents::water);
 
 		entity("pitcher_plant", "bug_trap")
+			.hostile()
 			.when(act -> act.isTarget() && act.isEntity("silverfish", "endermite", "cave_spider"))
 			.does(act -> {
 				Mob bug = act.mob();
@@ -647,9 +665,14 @@ final class FieldTalents {
 		BlockPos center = farmland(act);
 		List<BlockPos> field = new ArrayList<>();
 		boolean needed = false;
+		boolean refused = false;
 		for (BlockPos spot : BlockPos.betweenClosed(center.offset(-3, 0, -3), center.offset(3, 0, 3))) {
 			BlockPos soil = spot.immutable();
-			if (!isFarmland(act.level, soil) || !act.mayEdit(soil)) {
+			if (!isFarmland(act.level, soil)) {
+				continue;
+			}
+			if (!act.mayEdit(soil)) {
+				refused = true;
 				continue;
 			}
 			BlockState state = act.level.getBlockState(soil);
@@ -662,6 +685,9 @@ final class FieldTalents {
 				needed = true;
 			}
 			field.add(soil);
+		}
+		if (refused && field.isEmpty()) {
+			return act.refuse();
 		}
 		if (!needed) {
 			act.say("field_is_wet", "This field has all it needs");

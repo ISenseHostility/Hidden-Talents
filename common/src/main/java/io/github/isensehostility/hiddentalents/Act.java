@@ -53,6 +53,11 @@ final class Act {
 	/** For the tests. */
 	static String lastMessage = "";
 
+	private record Asked(Mob mob, BlockPos where) {
+	}
+
+	/** Which mobs may be attacked where. Clouds look at the same ones several times a second. */
+	private final Map<Asked, Boolean> asked = new HashMap<>();
 	final Player player;
 	final Level level;
 	final InteractionHand hand;
@@ -138,15 +143,31 @@ final class Act {
 		return mob.isAlive() && !Compat.isPet(mob) && !Compat.isUnimpressed(mob) && !mob.hasPassenger(Player.class::isInstance);
 	}
 
-	/** Whether the player may change the block there. For talents that reach further than the clicked block. */
+	/** Whether the player may change the block there. For talents that reach further than the clicked block. Server only. */
 	boolean mayEdit(BlockPos pos) {
-		return player.mayBuild() && level.mayInteract(player, pos) && player.mayUseItemAt(pos, Direction.UP, stack);
+		return player.mayBuild() && level.mayInteract(player, pos) && player.mayUseItemAt(pos, Direction.UP, stack)
+			&& HiddenTalents.protection().mayChange(serverPlayer(), server(), pos);
 	}
 
-	/** Mobs around a spot, nearest or not. Leaves out the ones {@link #canTarget} does. */
+	/** Whether the player could also hit this mob where it is. Server only. */
+	boolean mayAttack(Mob mob) {
+		return asked.computeIfAbsent(new Asked(mob, mob.blockPosition()), key -> HiddenTalents.protection().mayAttack(serverPlayer(), mob));
+	}
+
+	/** Tells the player why nothing happens. Returns false, like a talent that didn't work out. */
+	boolean refuse() {
+		say("protected", "This land is protected");
+		return false;
+	}
+
+	/** Mobs around a spot, nearest or not. Leaves out the ones {@link #canTarget} does, and those on protected land. Server only. */
 	List<Mob> targetsAround(Vec3 center, double radius) {
+		return targetsAround(center, radius, mob -> true);
+	}
+
+	List<Mob> targetsAround(Vec3 center, double radius, Predicate<Mob> wanted) {
 		return level.getEntitiesOfClass(Mob.class, AABB.ofSize(center, radius * 2, radius * 2, radius * 2),
-			mob -> mob.distanceToSqr(center) <= radius * radius && canTarget(mob));
+			mob -> mob.distanceToSqr(center) <= radius * radius && canTarget(mob) && wanted.test(mob)).stream().filter(this::mayAttack).toList();
 	}
 
 	/** Players around a spot, the one who acts included. */

@@ -24,6 +24,8 @@ public final class HiddenTalents {
 	/** Jars built with -Pselftest can try out every talent by themselves. In others there is nothing to find. */
 	private static final Consumer<MinecraftServer> SELF_TEST = findSelfTest();
 
+	private static Protection protection;
+
 	private HiddenTalents() {
 	}
 
@@ -45,9 +47,14 @@ public final class HiddenTalents {
 		}
 	}
 
-	public static void init(Path configFolder) {
+	public static void init(Path configFolder, Protection landProtection) {
+		protection = landProtection;
 		Talents.registerAll();
 		Config.load(configFolder);
+	}
+
+	static Protection protection() {
+		return protection;
 	}
 
 	/** A right-click that hit nothing, or nothing that wanted it. */

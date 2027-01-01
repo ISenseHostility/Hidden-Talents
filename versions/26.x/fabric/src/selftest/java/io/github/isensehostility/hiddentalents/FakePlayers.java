@@ -1,8 +1,13 @@
 package io.github.isensehostility.hiddentalents;
 
+import java.util.function.Predicate;
+
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -23,5 +28,11 @@ final class FakePlayers {
 		if (UseEntityCallback.EVENT.invoker().interact(player, player.level(), hand, entity, null) == InteractionResult.PASS) {
 			player.interactOn(entity, hand, entity.position());
 		}
+	}
+
+	/** Stands in for a mod that protects land: refuses whatever happens there, by way of the loader's events. */
+	static void protect(Predicate<BlockPos> land) {
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !land.test(pos));
+		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> land.test(entity.blockPosition()) ? InteractionResult.FAIL : InteractionResult.PASS);
 	}
 }

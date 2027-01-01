@@ -153,6 +153,7 @@
 	"message.hiddentalents.nothing_to_gather": "There is nothing to gather within 16 blocks",
 	"message.hiddentalents.nowhere_to_scatter": "There's no room for it anywhere nearby",
 	"message.hiddentalents.one_block_away": "%s: 1 block away",
+	"message.hiddentalents.protected": "This land is protected",
 	"message.hiddentalents.rain_starts": "Rain in %s min",
 	"message.hiddentalents.rain_stops": "The rain stops in %s min",
 	"message.hiddentalents.resting": "Not ready yet: %s left",

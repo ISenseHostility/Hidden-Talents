@@ -269,6 +269,14 @@ final class SeaTests {
 	}
 
 	private static void glowInkSac() {
+		test("glow_ink_sac.paint", stage -> {
+			stage.land = pos -> pos.getY() >= stage.at(0, 0, 0).getY();
+			stage.hold("glow_ink_sac", 5);
+			stage.useOn(stage.at(0, -1, 2));
+			stage.equal("above the clicked block, on protected land", "air", stage.block(stage.at(0, 0, 2)));
+			stage.equal("left", 5, stage.count("glow_ink_sac"));
+		});
+
 		test("glow_ink_sac.splat", stage -> {
 			Mob cow = stage.summon("cow", 0, 0, 2);
 			Mob wolf = stage.summon("wolf", 2, 0, 2);

@@ -1,11 +1,18 @@
 package io.github.isensehostility.hiddentalents;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.common.util.Result;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.fml.common.Mod;
@@ -15,7 +22,7 @@ import net.minecraftforge.fml.loading.FMLPaths;
 @Mod(HiddenTalents.MOD_ID)
 public final class ForgeEntry {
 	public ForgeEntry() {
-		HiddenTalents.init(FMLPaths.CONFIGDIR.get());
+		HiddenTalents.init(FMLPaths.CONFIGDIR.get(), new Events());
 		// After everyone else, so that mods that protect land have their say first.
 		PlayerInteractEvent.RightClickItem.BUS.addListener(Priority.LOW, ForgeEntry::useItem);
 		PlayerInteractEvent.RightClickBlock.BUS.addListener(Priority.LOW, ForgeEntry::useOnBlock);
@@ -56,5 +63,18 @@ public final class ForgeEntry {
 		}
 		event.setCancellationResult(InteractionResult.SUCCESS);
 		return true;
+	}
+
+	private static final class Events implements Protection {
+		@Override
+		public boolean mayChange(ServerPlayer player, ServerLevel level, BlockPos pos) {
+			BlockSnapshot block = BlockSnapshot.create(level.dimension(), level, pos);
+			return !BlockEvent.EntityPlaceEvent.BUS.post(new BlockEvent.EntityPlaceEvent(block, level.getBlockState(pos), player));
+		}
+
+		@Override
+		public boolean mayAttack(ServerPlayer player, Entity entity) {
+			return !AttackEntityEvent.BUS.post(new AttackEntityEvent(player, entity));
+		}
 	}
 }

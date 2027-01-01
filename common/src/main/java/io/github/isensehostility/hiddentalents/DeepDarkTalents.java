@@ -72,6 +72,7 @@ final class DeepDarkTalents {
 			});
 
 		entity("sculk_vein", "snare")
+			.hostile()
 			.when(act -> act.isTarget() && !act.isGift())
 			.does(act -> {
 				Mob mob = act.mob();
@@ -234,9 +235,8 @@ final class DeepDarkTalents {
 			.standing()
 			.rest(20)
 			.does(act -> {
-				List<Mob> hunters = act.targetsAround(act.player.position(), 12).stream()
-					.filter(mob -> mob.getTarget() != null && (mob instanceof Enemy || mob.getTarget() == act.player))
-					.toList();
+				List<Mob> hunters = act.targetsAround(act.player.position(), 12,
+					mob -> mob.getTarget() != null && (mob instanceof Enemy || mob.getTarget() == act.player));
 				if (hunters.isEmpty()) {
 					act.say("nobody_hunts", "No monster within 12 blocks is after anyone");
 					return false;
@@ -266,6 +266,7 @@ final class DeepDarkTalents {
 			});
 
 		entity("disc_fragment_5", "creeper_deal")
+			.hostile()
 			.when(act -> act.isEntity("creeper") && act.isTarget())
 			.does(act -> {
 				if (act.entity().hasCustomName()) {

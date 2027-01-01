@@ -48,6 +48,19 @@ final class ForgottenTests {
 		});
 
 		test("poisonous_potato.stink_trap", stage -> {
+			Mob theirs = stage.summon("cow", 1, 0, 2);
+			Mob wild = stage.summon("cow", -1, 0, 2);
+			stage.protectEast(1);
+			stage.hold("poisonous_potato", 5);
+			stage.sneak(true);
+			stage.useOn(stage.at(0, -1, 2));
+			stage.check("a cow on protected land isn't poisoned", !Compat.hasEffect(theirs, "poison"));
+			stage.check("one outside is", Compat.hasEffect(wild, "poison"));
+			// It may not stay there.
+			theirs.setPos(stage.middle(0, 0, 2));
+		}).after(20, stage -> stage.check("until it comes out", stage.mobs().stream().allMatch(mob -> Compat.hasEffect(mob, "poison"))));
+
+		test("poisonous_potato.stink_trap", stage -> {
 			stage.summon("cow", 1, 0, 4);
 			stage.summon("cow", 0, 0, 8);
 			stage.summon("wither", 0, 0, 3);

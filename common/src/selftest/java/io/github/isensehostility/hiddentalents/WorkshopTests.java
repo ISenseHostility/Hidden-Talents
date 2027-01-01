@@ -372,6 +372,18 @@ final class WorkshopTests {
 
 	private static void heavyCore() {
 		test("heavy_core.slam", stage -> {
+			Mob theirs = stage.summon("cow", 3, 0, 0);
+			Mob wild = stage.summon("cow", -3, 0, 0);
+			stage.protectEast(2);
+			stage.hold("heavy_core", 1);
+			stage.sneak(true);
+			stage.useOn(stage.at(0, -1, 0));
+			stage.check("a cow on protected land isn't hurt", theirs.getHealth() == theirs.getMaxHealth());
+			stage.check("or thrown into the air", theirs.getDeltaMovement().y < 0.1);
+			stage.check("one outside is", wild.getHealth() < wild.getMaxHealth());
+		});
+
+		test("heavy_core.slam", stage -> {
 			BlockPos floor = stage.at(0, -1, 2);
 			Mob near = stage.summon("iron_golem", 2, 0, 6);
 			Mob far = stage.summon("iron_golem", 0, 0, 8);

@@ -92,7 +92,7 @@ final class MagicTalents {
 			.rest(60)
 			.does(act -> {
 				Vec3 egg = Vec3.atCenterOf(act.pos());
-				List<Mob> monsters = act.targetsAround(egg, 24).stream().filter(Enemy.class::isInstance).toList();
+				List<Mob> monsters = act.targetsAround(egg, 24, Enemy.class::isInstance);
 				if (monsters.isEmpty()) {
 					act.say("no_monsters", "There are no monsters around to roar at");
 					return false;
@@ -130,9 +130,7 @@ final class MagicTalents {
 		air("nether_star", "starlight")
 			.rest(45)
 			.does(act -> {
-				List<Mob> undead = act.targetsAround(act.player.position(), 16).stream()
-					.filter(mob -> Compat.isUndead(mob) && !mob.fireImmune())
-					.toList();
+				List<Mob> undead = act.targetsAround(act.player.position(), 16, mob -> Compat.isUndead(mob) && !mob.fireImmune());
 				if (undead.isEmpty()) {
 					act.say("no_undead", "There are no undead around that would burn");
 					return false;
@@ -219,6 +217,7 @@ final class MagicTalents {
 			});
 
 		entity("shulker_shell", "uplift")
+			.hostile()
 			.when(MagicTalents::isMobButNoPet)
 			.rest(5)
 			.does(act -> {
@@ -268,6 +267,7 @@ final class MagicTalents {
 			});
 
 		entity("popped_chorus_fruit", "scatter")
+			.hostile()
 			.when(MagicTalents::isMobButNoPet)
 			.does(act -> {
 				if (!act.isTarget()) {

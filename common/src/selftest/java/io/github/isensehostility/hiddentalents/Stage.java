@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.authlib.GameProfile;
@@ -32,10 +33,13 @@ final class Stage {
 
 	final ServerLevel level;
 	ServerPlayer player;
+	/** Where the player may not change anything or hurt anyone, as if a mod protected it. */
+	Predicate<BlockPos> land = pos -> false;
 	final List<String> problems = new ArrayList<>();
 
 	Stage(ServerLevel level) {
 		this.level = level;
+		FakePlayers.protect(pos -> land.test(pos));
 	}
 
 	static void load(ServerLevel level) {
@@ -49,6 +53,7 @@ final class Stage {
 	/** Cleans up after the last test and brings in a player who has never done anything. */
 	void reset() {
 		problems.clear();
+		land = pos -> false;
 		HiddenTalents.serverStopped();
 		Act.lastMessage = "";
 		for (Entity entity : level.getEntitiesOfClass(Entity.class, new AABB(CENTER).inflate(48))) {
@@ -169,6 +174,11 @@ final class Stage {
 
 	List<Mob> mobs() {
 		return level.getEntitiesOfClass(Mob.class, new AABB(CENTER).inflate(24));
+	}
+
+	/** Everything from this far east of the middle belongs to somebody else. */
+	void protectEast(int x) {
+		land = pos -> pos.getX() >= CENTER.getX() + x;
 	}
 
 	void look(float yaw, float pitch) {

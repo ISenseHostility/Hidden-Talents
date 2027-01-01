@@ -208,7 +208,10 @@ final class SeaTalents {
 			.when(act -> act.isPlainBlock() && painted(act) != null)
 			.does(act -> {
 				BlockPos spot = act.pos().relative(act.face());
-				if (!act.mayEdit(spot) || !act.level.setBlock(spot, painted(act), 3)) {
+				if (!act.mayEdit(spot)) {
+					return act.refuse();
+				}
+				if (!act.level.setBlock(spot, painted(act), 3)) {
 					return false;
 				}
 				Vec3 middle = Vec3.atCenterOf(act.pos()).add(new Vec3(act.face().getStepX(), act.face().getStepY(), act.face().getStepZ()).scale(0.6));
@@ -224,7 +227,7 @@ final class SeaTalents {
 			.rest(INK_CLOUD)
 			.does(act -> {
 				Act.effect(act.player, "invisibility", INK_CLOUD, 1);
-				loseSight(act.player, act.targetsAround(act.player.position(), 6).stream().filter(mob -> isAfter(mob, act.player)).toList());
+				loseSight(act.player, act.targetsAround(act.player.position(), 6, mob -> isAfter(mob, act.player)));
 				act.sound("entity.glow_squid.squirt", 1, 1);
 				act.particles("glow_squid_ink", middleOf(act.player), 60, 0.5, 0.1);
 				act.consume();

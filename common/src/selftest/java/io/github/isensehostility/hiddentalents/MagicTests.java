@@ -260,6 +260,16 @@ final class MagicTests {
 
 	private static void dragonBreath() {
 		test("dragon_breath.exhale", stage -> {
+			Mob theirs = stage.summon("cow", 1, 0, 3);
+			Mob wild = stage.summon("cow", -1, 0, 3);
+			stage.protectEast(1);
+			stage.hold("dragon_breath", 1);
+			stage.use();
+			stage.check("a cow on protected land isn't hurt", theirs.getHealth() == theirs.getMaxHealth());
+			stage.check("one outside is", wild.getHealth() < wild.getMaxHealth());
+		});
+
+		test("dragon_breath.exhale", stage -> {
 			stage.summon("iron_golem", 0, 0, 3);
 			stage.summon("iron_golem", 0, 0, -3);
 			stage.summon("iron_golem", 0, 0, 7);

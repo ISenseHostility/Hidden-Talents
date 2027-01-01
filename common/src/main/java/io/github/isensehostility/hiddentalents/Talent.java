@@ -35,6 +35,7 @@ final class Talent {
 	private Predicate<Act> condition = act -> true;
 	private Predicate<Act> action = act -> false;
 	private Consumer<Act> otherwise;
+	private boolean hostile;
 	private int rest;
 	private int interval = 20;
 
@@ -68,6 +69,12 @@ final class Talent {
 	 */
 	Talent rest(int seconds) {
 		rest = seconds * 20;
+		return this;
+	}
+
+	/** For clicks on a mob that it wouldn't like: not on land where the player can't hit it either. */
+	Talent hostile() {
+		hostile = true;
 		return this;
 	}
 
@@ -117,6 +124,10 @@ final class Talent {
 
 	/** Server only. */
 	void perform(Act act) {
+		if (hostile && !act.mayAttack(act.mob())) {
+			act.refuse();
+			return;
+		}
 		if (rest > 0) {
 			int left = Rest.left(act.player, id());
 			if (left > 0) {

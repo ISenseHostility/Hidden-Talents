@@ -1,11 +1,18 @@
 package io.github.isensehostility.hiddentalents;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -16,7 +23,7 @@ import net.minecraftforge.fml.loading.FMLPaths;
 @Mod(HiddenTalents.MOD_ID)
 public final class ForgeEntry {
 	public ForgeEntry() {
-		HiddenTalents.init(FMLPaths.CONFIGDIR.get());
+		HiddenTalents.init(FMLPaths.CONFIGDIR.get(), new Events());
 		// After everyone else, so that mods that protect land have their say first.
 		MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, ForgeEntry::useItem);
 		MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, ForgeEntry::useOnBlock);
@@ -57,6 +64,19 @@ public final class ForgeEntry {
 	private static void tick(TickEvent.ServerTickEvent event) {
 		if (event.phase == TickEvent.Phase.END) {
 			HiddenTalents.serverTick(event.getServer());
+		}
+	}
+
+	private static final class Events implements Protection {
+		@Override
+		public boolean mayChange(ServerPlayer player, ServerLevel level, BlockPos pos) {
+			BlockSnapshot block = BlockSnapshot.create(level.dimension(), level, pos);
+			return !MinecraftForge.EVENT_BUS.post(new BlockEvent.EntityPlaceEvent(block, level.getBlockState(pos), player));
+		}
+
+		@Override
+		public boolean mayAttack(ServerPlayer player, Entity entity) {
+			return !MinecraftForge.EVENT_BUS.post(new AttackEntityEvent(player, entity));
 		}
 	}
 }

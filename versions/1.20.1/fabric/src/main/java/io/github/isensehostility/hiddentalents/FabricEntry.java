@@ -6,11 +6,16 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -22,7 +27,7 @@ import net.minecraft.world.phys.EntityHitResult;
 public final class FabricEntry implements ModInitializer {
 	@Override
 	public void onInitialize() {
-		HiddenTalents.init(FabricLoader.getInstance().getConfigDir());
+		HiddenTalents.init(FabricLoader.getInstance().getConfigDir(), new Events());
 		// After everyone else, so that mods that protect land have their say first.
 		var late = new ResourceLocation(HiddenTalents.MOD_ID, "late");
 		for (Event<?> event : List.of(UseItemCallback.EVENT, UseBlockCallback.EVENT, UseEntityCallback.EVENT)) {
@@ -50,5 +55,18 @@ public final class FabricEntry implements ModInitializer {
 			ClientCompat.sendInteract(player, hand, entity);
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Fabric has no event for a block that a player changes some other way, so this asks about breaking it. */
+	private static final class Events implements Protection {
+		@Override
+		public boolean mayChange(ServerPlayer player, ServerLevel level, BlockPos pos) {
+			return PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, level.getBlockState(pos), level.getBlockEntity(pos));
+		}
+
+		@Override
+		public boolean mayAttack(ServerPlayer player, Entity entity) {
+			return AttackEntityCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND, entity, null) == InteractionResult.PASS;
+		}
 	}
 }
