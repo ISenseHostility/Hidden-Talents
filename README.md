@@ -67,7 +67,7 @@ Point at one of the 28 items in your inventory and hold **Shift**. The tooltip l
 - **Clicks only count from your main hand.** An item in your off hand never goes off by accident.
 - **No tricks on the audience.** Talents don't work against other players, what they're riding, or anyone's pets. You can groom your own with a brush, and it likes that.
 - **Bosses are unimpressed.** The ender dragon, elder guardian, warden and wither can't be hurt, held or moved this way. Wardens do have a weak spot for the soulshale's lullaby. Data packs [can change](#settings) who is on this list.
-- **Someone else's land is someone else's stage.** If a mod protects it, talents don't change its blocks or bother its mobs, not even from across the border.
+- **Someone else's land is someone else's stage.** If a mod protects it, talents don't change its blocks, bother its mobs or take what's lying around, not even from across the border.
 - **Some acts need a rest.** If a talent isn't ready yet, you read above your hotbar how long it still takes.
 
 <a name="the-talents"></a>
@@ -154,7 +154,7 @@ All that digging, for a flower.
 
 **LTS** means long-term support: Hidden Talents keeps getting updates for all three, on every loader.
 
-The name of a file says what it is for. `hidden-talents-fabric-26.x-1.0.1.jar` is version 1.0.1 of the mod, for Fabric on Minecraft 26.x.
+The name of a file says what it is for. `hidden-talents-fabric-26.x-1.0.2.jar` is version 1.0.2 of the mod, for Fabric on Minecraft 26.x.
 
 Older versions of Minecraft don't have every item yet, so the cast gets smaller:
 

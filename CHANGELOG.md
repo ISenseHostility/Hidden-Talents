@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2
+
+**Hands off the props.** One more fix for everyone who plays with a mod that protects land, such as Open Parties and Claims.
+
+- Fixed: from just outside someone's claim, the recovery compass could gather the items and experience lying in it, such as the harvest of a farm, even if you can't pick them up there by hand. In Open Parties and Claims, that worked if the owner had switched off "Protect Item Use in Neighbors".
+- What lies on land where you can't change anything now stays there. The rest still comes to you. If there is nothing else within reach, you read "This land is protected" above your hotbar, and the compass needs no rest.
+- In multiplayer, it is the server that decides this, so that is where this update matters.
+
 ## 1.0.1
 
 **Good neighbors.** For everyone who plays with a mod that protects land, such as Open Parties and Claims.
