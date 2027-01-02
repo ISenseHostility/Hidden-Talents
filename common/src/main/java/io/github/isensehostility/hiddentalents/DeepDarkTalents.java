@@ -321,7 +321,11 @@ final class DeepDarkTalents {
 					act.say("nothing_to_gather", "There is nothing to gather within 16 blocks");
 					return false;
 				}
-				for (Entity thing : things) {
+				List<Entity> allowed = things.stream().filter(thing -> act.mayTakeFrom(thing.blockPosition())).toList();
+				if (allowed.isEmpty()) {
+					return act.refuse();
+				}
+				for (Entity thing : allowed) {
 					thing.setDeltaMovement(Vec3.ZERO);
 					thing.teleportTo(here.x, here.y, here.z);
 				}

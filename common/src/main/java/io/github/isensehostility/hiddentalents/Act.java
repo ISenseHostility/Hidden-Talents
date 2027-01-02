@@ -58,6 +58,8 @@ final class Act {
 
 	/** Which mobs may be attacked where. Clouds look at the same ones several times a second. */
 	private final Map<Asked, Boolean> asked = new HashMap<>();
+	/** And where things may be taken from. They often lie in heaps. */
+	private final Map<BlockPos, Boolean> takes = new HashMap<>();
 	final Player player;
 	final Level level;
 	final InteractionHand hand;
@@ -152,6 +154,12 @@ final class Act {
 	/** Whether the player could also hit this mob where it is. Server only. */
 	boolean mayAttack(Mob mob) {
 		return asked.computeIfAbsent(new Asked(mob, mob.blockPosition()), key -> HiddenTalents.protection().mayAttack(serverPlayer(), mob));
+	}
+
+	/** Whether the player may have what lies around there. For items and experience that a talent fetches from afar. Server only. */
+	boolean mayTakeFrom(BlockPos pos) {
+		// No spawn protection here: that leaves things on the ground to whoever walks by.
+		return takes.computeIfAbsent(pos, key -> HiddenTalents.protection().mayChange(serverPlayer(), server(), pos));
 	}
 
 	/** Tells the player why nothing happens. Returns false, like a talent that didn't work out. */

@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.BlockSnapshot;
@@ -68,8 +69,13 @@ public final class ForgeEntry {
 	private static final class Events implements Protection {
 		@Override
 		public boolean mayChange(ServerPlayer player, ServerLevel level, BlockPos pos) {
+			BlockState state = level.getBlockState(pos);
+			if (state.isAir()) {
+				// Mods that protect land see no harm in placing air.
+				return !MinecraftForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, state, player));
+			}
 			BlockSnapshot block = BlockSnapshot.create(level.dimension(), level, pos);
-			return !MinecraftForge.EVENT_BUS.post(new BlockEvent.EntityPlaceEvent(block, level.getBlockState(pos), player));
+			return !MinecraftForge.EVENT_BUS.post(new BlockEvent.EntityPlaceEvent(block, state, player));
 		}
 
 		@Override

@@ -37,9 +37,10 @@ final class FakePlayers {
 		player.interactOn(entity, hand);
 	}
 
-	/** Stands in for a mod that protects land: refuses whatever happens there, by way of the loader's events. */
+	/** Stands in for a mod that protects land: refuses whatever happens there, by way of the loader's events. Like the real ones, it doesn't mind placing air. */
 	static void protect(Predicate<BlockPos> land) {
-		MinecraftForge.EVENT_BUS.addListener((BlockEvent.EntityPlaceEvent event) -> event.setCanceled(land.test(event.getPos())));
+		MinecraftForge.EVENT_BUS.addListener((BlockEvent.EntityPlaceEvent event) -> event.setCanceled(!event.getPlacedBlock().isAir() && land.test(event.getPos())));
+		MinecraftForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> event.setCanceled(land.test(event.getPos())));
 		MinecraftForge.EVENT_BUS.addListener((AttackEntityEvent event) -> event.setCanceled(land.test(event.getTarget().blockPosition())));
 	}
 }

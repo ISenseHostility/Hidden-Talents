@@ -33,10 +33,11 @@ final class FakePlayers {
 		player.interactOn(entity, hand, entity.position());
 	}
 
-	/** Stands in for a mod that protects land: refuses whatever happens there, by way of the loader's events. */
+	/** Stands in for a mod that protects land: refuses whatever happens there, by way of the loader's events. Like the real ones, it doesn't mind placing air. */
 	static void protect(Predicate<BlockPos> land) {
 		// On this Forge, returning true cancels the event.
-		BlockEvent.EntityPlaceEvent.BUS.addListener((Predicate<BlockEvent.EntityPlaceEvent>) event -> land.test(event.getPos()));
+		BlockEvent.EntityPlaceEvent.BUS.addListener((Predicate<BlockEvent.EntityPlaceEvent>) event -> !event.getPlacedBlock().isAir() && land.test(event.getPos()));
+		BlockEvent.BreakEvent.BUS.addListener((Predicate<BlockEvent.BreakEvent>) event -> land.test(event.getPos()));
 		AttackEntityEvent.BUS.addListener((Predicate<AttackEntityEvent>) event -> land.test(event.getTarget().blockPosition()));
 	}
 }

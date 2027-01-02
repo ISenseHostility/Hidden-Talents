@@ -89,7 +89,12 @@ def run_folder(loader, line):
 def children(pid):
     found = []
     for task in pathlib.Path(f'/proc/{pid}/task').glob('*/children'):
-        for child in task.read_text().split():
+        try:
+            pids = task.read_text().split()
+        except OSError:
+            # That thread ended just now.
+            continue
+        for child in pids:
             found += [int(child), *children(int(child))]
     return found
 

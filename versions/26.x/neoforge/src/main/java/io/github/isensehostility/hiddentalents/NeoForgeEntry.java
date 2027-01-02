@@ -6,6 +6,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.Mod;
@@ -69,12 +71,25 @@ public final class NeoForgeEntry {
 		@Override
 		public boolean mayChange(ServerPlayer player, ServerLevel level, BlockPos pos) {
 			BlockSnapshot block = BlockSnapshot.create(level.dimension(), level, pos);
-			return !NeoForge.EVENT_BUS.post(new BlockEvent.EntityPlaceEvent(block, level.getBlockState(pos), player)).isCanceled();
+			return !NeoForge.EVENT_BUS.post(new Placing(block, level.getBlockState(pos), player)).isCanceled();
 		}
 
 		@Override
 		public boolean mayAttack(ServerPlayer player, Entity entity) {
 			return !NeoForge.EVENT_BUS.post(new AttackEntityEvent(player, entity)).isCanceled();
+		}
+	}
+
+	/** Mods that protect land see no harm in placing air. Where there is nothing yet, this says that something comes there. */
+	private static final class Placing extends BlockEvent.EntityPlaceEvent {
+		private Placing(BlockSnapshot block, BlockState against, ServerPlayer player) {
+			super(block, against, player);
+		}
+
+		@Override
+		public BlockState getPlacedBlock() {
+			BlockState now = super.getPlacedBlock();
+			return now.isAir() ? Blocks.STRUCTURE_VOID.defaultBlockState() : now;
 		}
 	}
 }

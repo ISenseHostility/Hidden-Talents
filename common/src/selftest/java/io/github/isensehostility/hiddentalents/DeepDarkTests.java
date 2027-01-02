@@ -532,6 +532,26 @@ final class DeepDarkTests {
 			stage.check("comes after a rest", late.position().equals(stage.player.position()));
 		});
 
+		test("recovery_compass.gather", stage -> {
+			stage.hold("recovery_compass", 1);
+			stage.sneak(true);
+			stage.protectEast(3);
+			ItemEntity theirs = lay(stage, "diamond", 4, 1, 0);
+			var experience = new ExperienceOrb(stage.level, stage.player.getX() + 5, stage.player.getY() + 1, stage.player.getZ(), 5);
+			stage.level.addFreshEntity(experience);
+			stage.use();
+			stage.equal("message", "This land is protected", stage.message());
+			stage.check("an item on protected land stays there", theirs.distanceTo(stage.player) > 3);
+			stage.check("so does experience", experience.distanceTo(stage.player) > 3);
+
+			// That didn't work out, so it needs no rest.
+			ItemEntity free = lay(stage, "dirt", -4, 1, 0);
+			stage.use();
+			stage.check("an item outside comes along", free.position().equals(stage.player.position()));
+			stage.check("the one on protected land still doesn't", theirs.distanceTo(stage.player) > 3);
+			stage.check("nor does the experience", experience.distanceTo(stage.player) > 3);
+		});
+
 		test("recovery_compass.second_chance", stage -> {
 			stage.offhand("recovery_compass");
 			stage.passive();
